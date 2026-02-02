@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Button Examples - Codex Design Tokens</title>
+
+    <!-- Codex design tokens -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-mode-dark.css"
+      media="( prefers-color-scheme: dark )"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--background-color-base);
+        color: var(--color-base);
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        padding: 2rem;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        font-size: var(--font-size-xxx-large);
+        line-height: var(--line-height-xxx-large);
+        margin-bottom: 2rem;
+      }
+
+      .button-group {
+        margin-bottom: 2rem;
+      }
+
+      .button-group h2 {
+        font-size: var(--font-size-x-large);
+        line-height: var(--line-height-x-large);
+        margin-bottom: 1rem;
+        color: var(--color-subtle);
+      }
+
+      .button-row {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+
+      /* Primary Button (Progressive) */
+      .button-primary {
+        background-color: var(--background-color-progressive);
+        color: var(--color-inverted);
+        border: 1px solid var(--border-color-progressive);
+        border-radius: 4px;
+        padding: 0.5rem 1rem;
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background-color 0.2s,
+          border-color 0.2s;
+      }
+
+      .button-primary:hover {
+        background-color: var(--background-color-progressive--hover);
+        border-color: var(--border-color-progressive--hover);
+      }
+
+      .button-primary:active {
+        background-color: var(--background-color-progressive--active);
+        border-color: var(--border-color-progressive--active);
+      }
+
+      .button-primary:focus-visible {
+        outline: 2px solid var(--outline-color-progressive--focus);
+        outline-offset: 2px;
+      }
+
+      .button-primary:disabled {
+        background-color: var(--background-color-disabled);
+        border-color: var(--border-color-disabled);
+        color: var(--color-disabled);
+        cursor: not-allowed;
+      }
+
+      /* Secondary Button (Neutral) */
+      .button-secondary {
+        background-color: var(--background-color-interactive);
+        color: var(--color-base);
+        border: 1px solid var(--border-color-interactive);
+        border-radius: 4px;
+        padding: 0.5rem 1rem;
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background-color 0.2s,
+          border-color 0.2s;
+      }
+
+      .button-secondary:hover {
+        background-color: var(--background-color-interactive--hover);
+        border-color: var(--border-color-interactive--hover);
+      }
+
+      .button-secondary:active {
+        background-color: var(--background-color-interactive--active);
+        border-color: var(--border-color-interactive--active);
+      }
+
+      .button-secondary:focus-visible {
+        outline: 2px solid var(--outline-color-progressive--focus);
+        outline-offset: 2px;
+      }
+
+      .button-secondary:disabled {
+        background-color: var(--background-color-disabled);
+        border-color: var(--border-color-disabled);
+        color: var(--color-disabled);
+        cursor: not-allowed;
+      }
+
+      /* Destructive Button */
+      .button-destructive {
+        background-color: var(--background-color-destructive);
+        color: var(--color-inverted);
+        border: 1px solid var(--border-color-destructive);
+        border-radius: 4px;
+        padding: 0.5rem 1rem;
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background-color 0.2s,
+          border-color 0.2s;
+      }
+
+      .button-destructive:hover {
+        background-color: var(--background-color-destructive--hover);
+        border-color: var(--border-color-destructive--hover);
+      }
+
+      .button-destructive:active {
+        background-color: var(--background-color-destructive--active);
+        border-color: var(--border-color-destructive--active);
+      }
+
+      .button-destructive:focus-visible {
+        outline: 2px solid var(--outline-color-progressive--focus);
+        outline-offset: 2px;
+      }
+
+      .button-destructive:disabled {
+        background-color: var(--background-color-disabled);
+        border-color: var(--border-color-disabled);
+        color: var(--color-disabled);
+        cursor: not-allowed;
+      }
+
+      /* Quiet Button */
+      .button-quiet {
+        background-color: var(--background-color-transparent);
+        color: var(--color-progressive);
+        border: 1px solid transparent;
+        border-radius: 4px;
+        padding: 0.5rem 1rem;
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .button-quiet:hover {
+        background-color: var(--background-color-button-quiet--hover);
+      }
+
+      .button-quiet:active {
+        background-color: var(--background-color-button-quiet--active);
+      }
+
+      .button-quiet:focus-visible {
+        outline: 2px solid var(--outline-color-progressive--focus);
+        outline-offset: 2px;
+      }
+
+      .button-quiet:disabled {
+        color: var(--color-disabled);
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Button Variants</h1>
+
+      <div class="button-group">
+        <h2>Primary Buttons (Progressive)</h2>
+        <div class="button-row">
+          <button class="button-primary">Save</button>
+          <button class="button-primary">Submit</button>
+          <button class="button-primary" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <h2>Secondary Buttons (Neutral)</h2>
+        <div class="button-row">
+          <button class="button-secondary">Cancel</button>
+          <button class="button-secondary">Reset</button>
+          <button class="button-secondary" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <h2>Destructive Buttons</h2>
+        <div class="button-row">
+          <button class="button-destructive">Delete</button>
+          <button class="button-destructive">Remove</button>
+          <button class="button-destructive" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <h2>Quiet Buttons</h2>
+        <div class="button-row">
+          <button class="button-quiet">Learn More</button>
+          <button class="button-quiet">Help</button>
+          <button class="button-quiet" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <p
+        style="
+          margin-top: 3rem;
+          color: var(--color-subtle);
+          font-size: var(--font-size-small);
+        "
+      >
+        Try hovering, clicking, and using keyboard navigation. Check DevTools to
+        emulate dark mode.
+      </p>
+    </div>
+  </body>
+</html>

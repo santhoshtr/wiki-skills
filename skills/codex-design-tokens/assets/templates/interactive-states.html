@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive States - Codex Design Tokens</title>
+
+    <!-- Codex design tokens -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-mode-dark.css"
+      media="( prefers-color-scheme: dark )"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--background-color-base);
+        color: var(--color-base);
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        padding: 2rem;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        font-size: var(--font-size-xxx-large);
+        line-height: var(--line-height-xxx-large);
+        margin-bottom: 2rem;
+      }
+
+      .state-demo {
+        margin-bottom: 3rem;
+      }
+
+      .state-demo h2 {
+        font-size: var(--font-size-x-large);
+        line-height: var(--line-height-x-large);
+        margin-bottom: 1rem;
+        color: var(--color-subtle);
+      }
+
+      .state-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .state-box {
+        padding: 1rem;
+        text-align: center;
+        border-radius: 4px;
+        border: 1px solid var(--border-color-subtle);
+        background-color: var(--background-color-neutral-subtle);
+      }
+
+      .state-label {
+        font-size: var(--font-size-small);
+        line-height: var(--line-height-small);
+        color: var(--color-subtle);
+        margin-top: 0.75rem;
+      }
+
+      /* Button States */
+      .button-state {
+        background-color: var(--background-color-progressive);
+        color: var(--color-inverted);
+        border: 1px solid var(--border-color-progressive);
+        border-radius: 4px;
+        padding: 0.5rem 1rem;
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+      }
+
+      /* Default state */
+      .button-default {
+        background-color: var(--background-color-progressive);
+        color: var(--color-inverted);
+        border: 1px solid var(--border-color-progressive);
+      }
+
+      /* Hover state simulation */
+      .button-hover {
+        background-color: var(--background-color-progressive--hover);
+        border: 1px solid var(--border-color-progressive--hover);
+      }
+
+      /* Active state simulation */
+      .button-active {
+        background-color: var(--background-color-progressive--active);
+        border: 1px solid var(--border-color-progressive--active);
+      }
+
+      /* Focus state */
+      .button-focus {
+        background-color: var(--background-color-progressive);
+        border: 1px solid var(--border-color-progressive);
+        box-shadow: 0 0 0 3px var(--box-shadow-color-progressive--focus);
+      }
+
+      /* Disabled state */
+      .button-disabled {
+        background-color: var(--background-color-disabled);
+        border: 1px solid var(--border-color-disabled);
+        color: var(--color-disabled);
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+
+      /* Link states */
+      .link-default {
+        color: var(--color-link);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+
+      .link-hover {
+        color: var(--color-link--hover);
+        text-decoration: underline;
+      }
+
+      .link-active {
+        color: var(--color-link--active);
+        text-decoration: underline;
+      }
+
+      .link-visited {
+        color: var(--color-link--visited);
+        text-decoration: underline;
+      }
+
+      .link-focus {
+        color: var(--color-link);
+        text-decoration: underline;
+        outline: 2px solid var(--outline-color-progressive--focus);
+        outline-offset: 2px;
+      }
+
+      /* Interactive element states */
+      .interactive-default {
+        background-color: var(--background-color-interactive);
+        color: var(--color-base);
+        border: 1px solid var(--border-color-interactive);
+        padding: 0.75rem;
+        border-radius: 4px;
+        text-align: center;
+      }
+
+      .interactive-hover {
+        background-color: var(--background-color-interactive--hover);
+        border: 1px solid var(--border-color-interactive--hover);
+        color: var(--color-base);
+        padding: 0.75rem;
+        border-radius: 4px;
+        text-align: center;
+      }
+
+      .interactive-active {
+        background-color: var(--background-color-interactive--active);
+        border: 1px solid var(--border-color-interactive--active);
+        color: var(--color-base);
+        padding: 0.75rem;
+        border-radius: 4px;
+        text-align: center;
+      }
+
+      /* Input states */
+      .input-state {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        border-radius: 4px;
+        font-family: inherit;
+      }
+
+      .input-default {
+        background-color: var(--background-color-interactive-subtle);
+        color: var(--color-base);
+        border: 1px solid var(--border-color-interactive);
+      }
+
+      .input-hover {
+        background-color: var(--background-color-interactive-subtle);
+        color: var(--color-base);
+        border: 1px solid var(--border-color-interactive--hover);
+      }
+
+      .input-focus {
+        background-color: var(--background-color-base);
+        color: var(--color-base);
+        border: 1px solid var(--border-color-progressive--focus);
+        box-shadow: 0 0 0 3px var(--background-color-progressive-subtle);
+      }
+
+      .input-error {
+        background-color: var(--background-color-error-subtle);
+        color: var(--color-base);
+        border: 1px solid var(--border-color-error);
+      }
+
+      .input-disabled {
+        background-color: var(--background-color-disabled-subtle);
+        color: var(--color-disabled);
+        border: 1px solid var(--border-color-disabled);
+        cursor: not-allowed;
+      }
+
+      .note {
+        font-size: var(--font-size-small);
+        line-height: var(--line-height-small);
+        color: var(--color-subtle);
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: var(--background-color-neutral-subtle);
+        border-left: 4px solid var(--border-color-interactive);
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Interactive States Reference</h1>
+
+      <div class="state-demo">
+        <h2>Button States (Progressive)</h2>
+        <div class="state-row">
+          <div class="state-box">
+            <button class="button-default">Default</button>
+            <div class="state-label">Default</div>
+          </div>
+          <div class="state-box">
+            <button class="button-hover">Hover</button>
+            <div class="state-label">:hover</div>
+          </div>
+          <div class="state-box">
+            <button class="button-active">Active</button>
+            <div class="state-label">:active</div>
+          </div>
+          <div class="state-box">
+            <button class="button-focus">Focus</button>
+            <div class="state-label">:focus</div>
+          </div>
+          <div class="state-box">
+            <button class="button-disabled" disabled>Disabled</button>
+            <div class="state-label">:disabled</div>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Tip:</strong> Progressive buttons use
+          <code>--background-color-progressive</code> and state variants.
+        </div>
+      </div>
+
+      <div class="state-demo">
+        <h2>Link States</h2>
+        <div class="state-row">
+          <div class="state-box">
+            <a class="link-default">Default</a>
+            <div class="state-label">Default</div>
+          </div>
+          <div class="state-box">
+            <a class="link-hover">Hover</a>
+            <div class="state-label">:hover</div>
+          </div>
+          <div class="state-box">
+            <a class="link-active">Active</a>
+            <div class="state-label">:active</div>
+          </div>
+          <div class="state-box">
+            <a class="link-visited">Visited</a>
+            <div class="state-label">:visited</div>
+          </div>
+          <div class="state-box">
+            <a class="link-focus">Focus</a>
+            <div class="state-label">:focus</div>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Tip:</strong> Links use <code>--color-link</code> with state
+          variants for progressive (blue) and destructive (red) links.
+        </div>
+      </div>
+
+      <div class="state-demo">
+        <h2>Interactive Element States</h2>
+        <div class="state-row">
+          <div class="state-box interactive-default">
+            Default
+            <div class="state-label">Default</div>
+          </div>
+          <div class="state-box interactive-hover">
+            Hover
+            <div class="state-label">:hover</div>
+          </div>
+          <div class="state-box interactive-active">
+            Active
+            <div class="state-label">:active</div>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Tip:</strong> Interactive elements use
+          <code>--background-color-interactive</code> and state variants.
+        </div>
+      </div>
+
+      <div class="state-demo">
+        <h2>Input Field States</h2>
+        <div class="state-row">
+          <div class="state-box">
+            <input
+              type="text"
+              class="input-state input-default"
+              value="Default"
+              readonly
+            />
+            <div class="state-label">Default</div>
+          </div>
+          <div class="state-box">
+            <input
+              type="text"
+              class="input-state input-hover"
+              value="Hover"
+              readonly
+            />
+            <div class="state-label">:hover</div>
+          </div>
+          <div class="state-box">
+            <input
+              type="text"
+              class="input-state input-focus"
+              value="Focus"
+              readonly
+            />
+            <div class="state-label">:focus</div>
+          </div>
+          <div class="state-box">
+            <input
+              type="text"
+              class="input-state input-error"
+              value="Error"
+              readonly
+            />
+            <div class="state-label">Error</div>
+          </div>
+          <div class="state-box">
+            <input
+              type="text"
+              class="input-state input-disabled"
+              value="Disabled"
+              disabled
+            />
+            <div class="state-label">:disabled</div>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Tip:</strong> Inputs use
+          <code>--background-color-interactive-subtle</code> for background and
+          <code>--border-color-input-*</code> for borders.
+        </div>
+      </div>
+
+      <div class="note" style="margin-top: 2rem">
+        <strong>How to use state tokens:</strong><br />
+        Each semantic color has state variants:
+        <ul style="margin-top: 0.5rem; padding-left: 1.5rem">
+          <li><code>--[token]</code> - Default state</li>
+          <li><code>--[token]--hover</code> - Hover state (:hover)</li>
+          <li>
+            <code>--[token]--active</code> - Active/pressed state (:active)
+          </li>
+          <li><code>--[token]--focus</code> - Focus indicator (:focus)</li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>

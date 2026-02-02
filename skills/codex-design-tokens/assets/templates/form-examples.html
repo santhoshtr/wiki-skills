@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Form Examples - Codex Design Tokens</title>
+
+    <!-- Codex design tokens -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-mode-dark.css"
+      media="( prefers-color-scheme: dark )"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--background-color-base);
+        color: var(--color-base);
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        padding: 2rem;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        font-size: var(--font-size-xxx-large);
+        line-height: var(--line-height-xxx-large);
+        margin-bottom: 2rem;
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      label {
+        display: block;
+        font-size: var(--font-size-small);
+        line-height: var(--line-height-small);
+        color: var(--color-base);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      /* Text Input */
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      textarea,
+      select {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        background-color: var(--background-color-interactive-subtle);
+        color: var(--color-base);
+        border: 1px solid var(--border-color-interactive);
+        border-radius: 4px;
+        transition:
+          border-color 0.2s,
+          background-color 0.2s;
+        font-family: inherit;
+      }
+
+      input[type="text"]:hover,
+      input[type="email"]:hover,
+      input[type="password"]:hover,
+      textarea:hover,
+      select:hover {
+        border-color: var(--border-color-interactive--hover);
+      }
+
+      input[type="text"]:focus,
+      input[type="email"]:focus,
+      input[type="password"]:focus,
+      textarea:focus,
+      select:focus {
+        outline: 0;
+        border-color: var(--border-color-progressive--focus);
+        background-color: var(--background-color-base);
+        box-shadow: 0 0 0 3px var(--background-color-progressive-subtle);
+      }
+
+      input[type="text"]:disabled,
+      input[type="email"]:disabled,
+      input[type="password"]:disabled,
+      textarea:disabled,
+      select:disabled {
+        background-color: var(--background-color-disabled-subtle);
+        color: var(--color-disabled);
+        border-color: var(--border-color-disabled);
+        cursor: not-allowed;
+      }
+
+      input[type="text"]::placeholder,
+      input[type="email"]::placeholder,
+      input[type="password"]::placeholder,
+      textarea::placeholder {
+        color: var(--color-placeholder);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      /* Checkbox */
+      .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+
+      input[type="checkbox"] {
+        appearance: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 1px solid var(--border-color-input-binary);
+        border-radius: 2px;
+        background-color: var(--background-color-base);
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background-color 0.2s;
+      }
+
+      input[type="checkbox"]:hover {
+        border-color: var(--border-color-input-binary--hover);
+      }
+
+      input[type="checkbox"]:checked {
+        background-color: var(--background-color-input-binary--checked);
+        border-color: var(--border-color-input-binary--checked);
+      }
+
+      input[type="checkbox"]:focus-visible {
+        outline: 2px solid var(--outline-color-progressive--focus);
+        outline-offset: 2px;
+      }
+
+      /* Radio */
+      input[type="radio"] {
+        appearance: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 1px solid var(--border-color-input-binary);
+        border-radius: 50%;
+        background-color: var(--background-color-base);
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background-color 0.2s;
+      }
+
+      input[type="radio"]:hover {
+        border-color: var(--border-color-input-binary--hover);
+      }
+
+      input[type="radio"]:checked {
+        border-color: var(--border-color-input-binary--checked);
+        background: radial-gradient(
+          circle,
+          var(--background-color-input-binary--checked) 30%,
+          transparent 30%
+        );
+      }
+
+      input[type="radio"]:focus-visible {
+        outline: 2px solid var(--outline-color-progressive--focus);
+        outline-offset: 2px;
+      }
+
+      .form-help-text {
+        display: block;
+        font-size: var(--font-size-small);
+        line-height: var(--line-height-small);
+        color: var(--color-subtle);
+        margin-top: 0.25rem;
+      }
+
+      .form-error-message {
+        display: block;
+        font-size: var(--font-size-small);
+        line-height: var(--line-height-small);
+        color: var(--color-error);
+        margin-top: 0.25rem;
+      }
+
+      input.error {
+        border-color: var(--border-color-error);
+        background-color: var(--background-color-error-subtle);
+      }
+
+      input.error:focus {
+        border-color: var(--border-color-error);
+        box-shadow: 0 0 0 3px var(--background-color-error-subtle);
+      }
+
+      .button {
+        background-color: var(--background-color-progressive);
+        color: var(--color-inverted);
+        border: 1px solid var(--border-color-progressive);
+        border-radius: 4px;
+        padding: 0.5rem 1rem;
+        font-size: var(--font-size-medium);
+        line-height: var(--line-height-medium);
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-top: 1rem;
+      }
+
+      .button:hover {
+        background-color: var(--background-color-progressive--hover);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Form Components</h1>
+
+      <form>
+        <div class="form-group">
+          <label for="text-input">Text Input</label>
+          <input type="text" id="text-input" placeholder="Enter text" />
+          <small class="form-help-text">This is help text</small>
+        </div>
+
+        <div class="form-group">
+          <label for="email-input">Email Input</label>
+          <input type="email" id="email-input" placeholder="name@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="password-input">Password Input</label>
+          <input
+            type="password"
+            id="password-input"
+            placeholder="Enter password"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="textarea">Textarea</label>
+          <textarea id="textarea" placeholder="Enter your message"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="select">Select Dropdown</label>
+          <select id="select">
+            <option>Choose an option</option>
+            <option>Option 1</option>
+            <option>Option 2</option>
+            <option>Option 3</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Checkboxes</label>
+          <div class="checkbox-group">
+            <input type="checkbox" id="check1" />
+            <label for="check1" style="margin: 0; font-weight: normal"
+              >Option 1</label
+            >
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="check2" />
+            <label for="check2" style="margin: 0; font-weight: normal"
+              >Option 2</label
+            >
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="check3" disabled />
+            <label
+              for="check3"
+              style="
+                margin: 0;
+                font-weight: normal;
+                color: var(--color-disabled);
+              "
+              >Option 3 (disabled)</label
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Radio Buttons</label>
+          <div class="checkbox-group">
+            <input type="radio" name="radio" id="radio1" />
+            <label for="radio1" style="margin: 0; font-weight: normal"
+              >Option A</label
+            >
+          </div>
+          <div class="checkbox-group">
+            <input type="radio" name="radio" id="radio2" />
+            <label for="radio2" style="margin: 0; font-weight: normal"
+              >Option B</label
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="error-input">Error State</label>
+          <input
+            type="text"
+            id="error-input"
+            class="error"
+            value="Invalid input"
+          />
+          <small class="form-error-message">This field is required</small>
+        </div>
+
+        <button type="submit" class="button">Submit</button>
+      </form>
+    </div>
+  </body>
+</html>
