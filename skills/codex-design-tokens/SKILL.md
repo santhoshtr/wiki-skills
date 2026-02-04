@@ -245,9 +245,6 @@ When combining tokens:
 width: calc(var(--font-size-medium) * 2);
 padding: calc(var(--font-size-large) * 0.5);
 
-/* Negative values */
-margin-left: calc(var(--spacing-100) * -1);
-```
 
 ### 3. Design for Both Light and Dark Modes
 
