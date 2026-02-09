@@ -43,6 +43,59 @@ public function onSomeProcessHook( &$data ) {
 }
 ```
 
+### Organizing Multiple Hook Handlers
+
+For larger extensions, organize hooks into multiple handler classes:
+
+**In extension.json**:
+```json
+{
+	"HookHandlers": {
+		"ui": {
+			"class": "MediaWiki\\Extension\\MyExt\\Hooks\\UIHooks",
+			"services": [ "PermissionManager" ]
+		},
+		"parser": {
+			"class": "MediaWiki\\Extension\\MyExt\\Hooks\\ParserHooks"
+		},
+		"database": {
+			"class": "MediaWiki\\Extension\\MyExt\\Hooks\\DatabaseHooks"
+		}
+	},
+	"Hooks": {
+		"BeforePageDisplay": "ui",
+		"SkinTemplateNavigation::Universal": "ui",
+		"ParserFirstCallInit": "parser",
+		"ParserGetVariableValueSwitch": "parser",
+		"LoadExtensionSchemaUpdates": "database"
+	}
+}
+```
+
+**Benefits**:
+- Better code organization by domain/purpose
+- Easier testing and maintenance
+- Clear separation of concerns
+- Independent service dependencies per handler
+
+### Handling Deprecated Hooks
+
+When MediaWiki deprecates a hook, acknowledge it in extension.json:
+
+```json
+{
+	"Hooks": {
+		"SomeOldHook": {
+			"handler": "main",
+			"deprecated": true
+		},
+		"NewReplacementHook": "main"
+	}
+}
+```
+
+Marking hooks as deprecated prevents deprecation warnings and signals that the extension is aware of the deprecation.
+
 ## Page Display and Output Hooks
 
 ### BeforePageDisplay
@@ -69,7 +122,7 @@ public function onBeforePageDisplay( $out, $skin ): void {
 	// Add modules
 	$out->addModules( 'ext.myextension.init' );
 	$out->addModuleStyles( 'ext.myextension.styles' );
-	
+
 	// Add JavaScript config variables
 	$out->addJsConfigVars( [
 		'myExtConfig' => [
@@ -77,7 +130,7 @@ public function onBeforePageDisplay( $out, $skin ): void {
 			'apiUrl' => '/api.php'
 		]
 	] );
-	
+
 	// Add meta tags
 	$out->addMeta( 'custom-meta', 'value' );
 }
@@ -87,12 +140,12 @@ public function onBeforePageDisplay( $out, $skin ): void {
 ```php
 public function onBeforePageDisplay( $out, $skin ): void {
 	$title = $out->getTitle();
-	
+
 	// Only on main namespace
 	if ( $title->inNamespace( NS_MAIN ) ) {
 		$out->addModules( 'ext.myextension.main' );
 	}
-	
+
 	// Only on specific page
 	if ( $title->equals( Title::newFromText( 'Special:MyPage' ) ) ) {
 		$out->addModules( 'ext.myextension.special' );
@@ -118,7 +171,7 @@ public function onSkinTemplateNavigation( $skin, &$links ): void
 ```php
 public function onSkinTemplateNavigation( $skin, &$links ): void {
 	$title = $skin->getTitle();
-	
+
 	// Add "Validate" tab
 	$links['actions']['validate'] = [
 		'text' => $skin->msg( 'myextension-validate' )->text(),
@@ -308,14 +361,14 @@ public function onEditFilterMergedContent( $context, $content, $status, $summary
 public function onEditFilterMergedContent( $context, $content, $status, $summary, $user, $minoredit ) {
 	$text = $content->getText();
 	$forbidden = [ 'spam', 'badword' ];
-	
+
 	foreach ( $forbidden as $word ) {
 		if ( stripos( $text, $word ) !== false ) {
 			$status->fatal( 'myextension-forbidden-word', $word );
 			return false; // Block save
 		}
 	}
-	
+
 	return true; // Allow save
 }
 ```
@@ -325,12 +378,12 @@ public function onEditFilterMergedContent( $context, $content, $status, $summary
 public function onEditFilterMergedContent( $context, $content, $status, $summary, $user, $minoredit ) {
 	$text = $content->getText();
 	$minLength = 100;
-	
+
 	if ( strlen( trim( $text ) ) < $minLength ) {
 		$status->fatal( 'myextension-content-too-short', $minLength );
 		return false;
 	}
-	
+
 	return true;
 }
 ```
@@ -405,7 +458,7 @@ public function onUserGetRights( $user, &$rights ) {
 	if ( $user->isEmailConfirmed() ) {
 		$rights[] = 'myextension-verified-action';
 	}
-	
+
 	// Grant based on edit count
 	if ( $user->getEditCount() > 100 ) {
 		$rights[] = 'myextension-experienced-action';
@@ -438,7 +491,7 @@ public function onUserCan( $title, $user, $action, &$result ) {
 			return false; // Block action
 		}
 	}
-	
+
 	return true; // Use default permission check
 }
 ```
@@ -515,7 +568,7 @@ public function onUploadComplete( $uploadBase )
 public function onUploadComplete( $uploadBase ) {
 	$localFile = $uploadBase->getLocalFile();
 	$title = $localFile->getTitle();
-	
+
 	// Queue job to process image
 	$job = new MyImageProcessJob( $title, [
 		'path' => $localFile->getPath(),
@@ -547,7 +600,7 @@ public function onUploadVerifyFile( $upload, $mime, &$error ) {
 		$error = 'myextension-blocked-file-type';
 		return false;
 	}
-	
+
 	return true;
 }
 ```
@@ -610,7 +663,7 @@ public function onLoadExtensionSchemaUpdates( $updater )
 ```php
 public function onLoadExtensionSchemaUpdates( $updater ) {
 	$dir = dirname( __DIR__, 2 );
-	
+
 	$updater->addExtensionTable(
 		'myextension_items',
 		"$dir/sql/tables.json"
@@ -622,7 +675,7 @@ public function onLoadExtensionSchemaUpdates( $updater ) {
 ```php
 public function onLoadExtensionSchemaUpdates( $updater ) {
 	$dir = dirname( __DIR__, 2 );
-	
+
 	$updater->addExtensionField(
 		'myextension_items',
 		'item_category',
@@ -845,7 +898,7 @@ public function onGetPreferences( $user, &$preferences ) {
 		'label-message' => 'myextension-pref-feature',
 		'section' => 'rendering/myextension',
 	];
-	
+
 	$preferences['myextension-option'] = [
 		'type' => 'select',
 		'label-message' => 'myextension-pref-option',
@@ -899,7 +952,7 @@ public function onSomeHook( $param ) {
 	if ( !$this->isEnabled() ) {
 		return;
 	}
-	
+
 	// Expensive operations only if needed
 	$this->doComplexProcessing();
 }
@@ -924,12 +977,12 @@ public function onSomeHook( $param ) {
 class MyHookHandler implements SomeHookInterface {
 	private $cache;
 	private $config;
-	
+
 	public function __construct( $cache, $config ) {
 		$this->cache = $cache;
 		$this->config = $config;
 	}
-	
+
 	public function onSomeHook( $param ) {
 		// Use injected dependencies
 	}
@@ -941,9 +994,9 @@ class MyHookHandler implements SomeHookInterface {
 ```php
 /**
  * Handle BeforePageDisplay hook
- * 
+ *
  * Adds custom CSS and JavaScript modules to pages in main namespace.
- * 
+ *
  * @param OutputPage $out
  * @param Skin $skin
  */

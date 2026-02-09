@@ -87,7 +87,7 @@ class MyJob extends Job {
 	public function __construct( $title, $params ) {
 		parent::__construct( 'MyExtensionJob', $title, $params );
 	}
-	
+
 	public function run() {
 		// Perform background task
 		$data = $this->params['data'];
@@ -126,7 +126,7 @@ class SpecialMyPage extends SpecialPage {
 	public function __construct() {
 		parent::__construct( 'MyPage' );
 	}
-	
+
 	public function execute( $subPage ) {
 		$this->setHeaders();
 		$this->outputHeader();
@@ -161,7 +161,7 @@ class MyAction extends FormlessAction {
 	public function getName() {
 		return 'myaction';
 	}
-	
+
 	public function show() {
 		$this->getOutput()->addHTML( '<p>Custom action content</p>' );
 	}
@@ -288,7 +288,7 @@ class MyContentHandler extends TextContentHandler {
 	public function __construct( $modelId = 'mycontentmodel' ) {
 		parent::__construct( $modelId, [ CONTENT_FORMAT_TEXT ] );
 	}
-	
+
 	public function makeEmptyContent() {
 		return new MyContent( '' );
 	}
@@ -323,7 +323,7 @@ class MyMediaHandler extends ImageHandler {
 	public function mustRender( $file ) {
 		return true;
 	}
-	
+
 	public function getThumbType( $ext, $mime, $params = null ) {
 		return [ 'png', 'image/png' ];
 	}
@@ -355,7 +355,7 @@ class ApiMyAction extends ApiBase {
 		$result = [ 'success' => true ];
 		$this->getResult()->addValue( null, $this->getModuleName(), $result );
 	}
-	
+
 	public function getAllowedParams() {
 		return [
 			'param1' => [
@@ -370,10 +370,58 @@ class ApiMyAction extends ApiBase {
 **Usage**: `api.php?action=myaction&param1=value`
 
 **Module types**:
-- `APIModules` - Main API modules
-- `APIMetaModules` - Meta information modules
-- `APIListModules` - List generation modules
-- `APIQueryModules` - Query modules
+- `APIModules` - Base action modules (e.g., `action=myaction`)
+- `APIListModules` - Query list modules (e.g., `action=query&list=mylist`)
+- `APIMetaModules` - Meta information modules (e.g., `action=query&meta=myinfo`)
+- `APIQueryModules` - Query property modules (e.g., `action=query&prop=myprop`)
+
+#### APIListModules (Query List Modules)
+
+**Purpose**: Return lists of pages, users, or custom items
+
+**When to use**: Creating query modules that generate lists
+
+**Registration** (extension.json):
+```json
+{
+	"APIListModules": {
+		"mylist": "MediaWiki\\Extension\\MyExt\\Api\\ApiQueryMyList"
+	}
+}
+```
+
+**Implementation**:
+```php
+class ApiQueryMyList extends ApiQueryBase {
+	public function __construct( $query, $moduleName ) {
+		// Third parameter is prefix for parameters
+		parent::__construct( $query, $moduleName, 'ml' );
+	}
+
+	public function execute() {
+		$params = $this->extractRequestParams();
+		$items = [ /* query results */ ];
+		$this->getResult()->addValue( [ 'query', $this->getModuleName() ], 'items', $items );
+	}
+
+	public function getAllowedParams() {
+		return [
+			'limit' => [
+				ApiBase::PARAM_TYPE => 'integer',
+				ApiBase::PARAM_DFLT => 10,
+			],
+		];
+	}
+}
+```
+
+**Usage**: `api.php?action=query&list=mylist&mllimit=10`
+
+**Key differences from APIModules**:
+- Extends `ApiQueryBase` instead of `ApiBase`
+- Uses parameter prefix (third constructor argument)
+- Results nested under `query` in API response
+- Standard query continuation support
 
 ### REST API Handlers
 
@@ -523,7 +571,7 @@ class MyAuthProvider extends AbstractPrimaryAuthenticationProvider {
 	public function beginPrimaryAuthentication( array $reqs ) {
 		// Authenticate user
 	}
-	
+
 	public function accountCreationType() {
 		return self::TYPE_NONE;
 	}
@@ -565,6 +613,14 @@ class MyAuthProvider extends AbstractPrimaryAuthenticationProvider {
 			"styles": "resources/css/styles.css",
 			"dependencies": [ "mediawiki.api", "jquery.ui" ],
 			"messages": [ "myextension-message" ]
+		},
+		"ext.myextension.module": {
+			"packageFiles": [
+				"resources/js/module.js",
+				"resources/js/utils.js"
+			],
+			"dependencies": [ "mediawiki.util" ],
+			"messages": [ "myextension-module-message" ]
 		}
 	}
 }
@@ -576,10 +632,28 @@ $out->addModules( 'ext.myextension.init' );
 ```
 
 **Module types**:
-- Regular modules (JS + CSS)
+- `scripts` - Traditional concatenated JavaScript files
+- `packageFiles` - ES6 modules with `require()` and `module.exports` (MW 1.33+)
 - Style-only modules
-- Package files (ES6 modules)
 - Templates (mustache)
+
+**packageFiles example**:
+```javascript
+// utils.js
+module.exports = {
+	formatData: function(data) {
+		return data.toUpperCase();
+	}
+};
+
+// module.js
+var utils = require('./utils.js');
+module.exports = {
+	init: function() {
+		var result = utils.formatData('hello');
+	}
+};
+```
 
 ## Database Integration
 
@@ -611,12 +685,100 @@ See `database-schema.md` for complete details.
 ```json
 {
 	"MessagesDirs": {
-		"MyExtension": [ "i18n" ]
+		"MyExtension": [ "i18n", "i18n/api" ]
 	}
 }
 ```
 
 See `localization-guide.md` for complete details.
+
+### ExtensionMessagesFiles
+
+**Purpose**: Special message files for aliases and magic words
+
+**When to use**: Special page aliases, parser function translations, magic word translations
+
+**Registration** (extension.json):
+```json
+{
+	"ExtensionMessagesFiles": {
+		"MyExtensionAlias": "MyExtension.i18n.alias.php",
+		"MyExtensionMagic": "MyExtension.i18n.magic.php"
+	}
+}
+```
+
+**Special page aliases** (`MyExtension.i18n.alias.php`):
+```php
+<?php
+$specialPageAliases = [];
+
+$specialPageAliases['en'] = [
+	'MyPage' => [ 'MyPage', 'My Page' ],
+];
+
+$specialPageAliases['nl'] = [
+	'MyPage' => [ 'MijnPagina' ],
+];
+```
+
+**Magic words** (`MyExtension.i18n.magic.php`):
+```php
+<?php
+$magicWords = [];
+
+$magicWords['en'] = [
+	'myfunction' => [ 0, 'myfunction' ],
+	'myword' => [ 0, 'MYWORD' ],
+];
+
+$magicWords['nl'] = [
+	'myfunction' => [ 0, 'mijnfunctie' ],
+	'myword' => [ 0, 'MIJNWOORD' ],
+];
+```
+
+See `localization-guide.md` for complete details.
+
+## Testing
+
+### QUnitTestModule
+
+**Purpose**: JavaScript unit tests using QUnit framework
+
+**When to use**: Testing ResourceLoader modules
+
+**Registration** (extension.json):
+```json
+{
+	"QUnitTestModule": {
+		"localBasePath": "tests/qunit/",
+		"remoteExtPath": "MyExtension/tests/qunit/",
+		"scripts": [
+			"ext.myextension.test.js"
+		],
+		"dependencies": [
+			"ext.myextension.module"
+		]
+	}
+}
+```
+
+**Test file structure**:
+```javascript
+QUnit.module( 'ext.myextension', QUnit.newMwEnvironment(), function ( hooks ) {
+	hooks.beforeEach( function () {
+		// Setup
+	} );
+
+	QUnit.test( 'Test name', function ( assert ) {
+		var module = require( 'ext.myextension.module' );
+		assert.strictEqual( module.doSomething(), 'expected', 'Description' );
+	} );
+} );
+```
+
+**Run tests**: Navigate to `Special:JavaScriptTest/qunit`
 
 ## Configuration
 

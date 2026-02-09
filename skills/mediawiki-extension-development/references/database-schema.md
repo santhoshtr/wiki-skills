@@ -27,10 +27,10 @@ Create `sql/tables.json`:
 			{
 				"name": "item_id",
 				"type": "integer",
-				"options": { 
-					"autoincrement": true, 
-					"notnull": true, 
-					"unsigned": true 
+				"options": {
+					"autoincrement": true,
+					"notnull": true,
+					"unsigned": true
 				}
 			},
 			{
@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS /*_*/myextension_items (
 	item_user_id INT UNSIGNED NOT NULL,
 	item_created BINARY(14) NOT NULL,
 	item_modified BINARY(14) DEFAULT NULL,
-	
+
 	INDEX item_name (item_name),
 	INDEX item_user_created (item_user_id, item_created)
 ) /*$wgDBTableOptions*/;
@@ -142,13 +142,13 @@ Use `LoadExtensionSchemaUpdates` hook:
 ```php
 public function onLoadExtensionSchemaUpdates( $updater ) {
 	$dir = dirname( __DIR__, 2 );
-	
+
 	// For abstract schema (MW 1.39+)
 	$updater->addExtensionTable(
 		'myextension_items',
 		"$dir/sql/tables.json"
 	);
-	
+
 	// OR for SQL files (legacy)
 	// $dbType = $updater->getDB()->getType();
 	// $updater->addExtensionTable(
@@ -157,6 +157,70 @@ public function onLoadExtensionSchemaUpdates( $updater ) {
 	// );
 }
 ```
+
+### Multi-Database Support
+
+Support MySQL, PostgreSQL, and SQLite using abstract schema and generated SQL files:
+
+**Directory structure**:
+```
+sql/
+├── tables.json              # Abstract schema definition
+├── tables-generated.sql     # Generated MySQL SQL
+├── postgres/
+│   └── tables-generated.sql # Generated PostgreSQL SQL
+└── sqlite/
+    └── tables-generated.sql # Generated SQLite SQL
+```
+
+**Generate SQL from abstract schema**:
+```bash
+# MySQL
+php maintenance/generateSchemaSql.php \
+    --json sql/tables.json \
+    --sql sql/tables-generated.sql
+
+# PostgreSQL
+php maintenance/generateSchemaSql.php \
+    --json sql/tables.json \
+    --sql sql/postgres/tables-generated.sql \
+    --type postgres
+
+# SQLite
+php maintenance/generateSchemaSql.php \
+    --json sql/tables.json \
+    --sql sql/sqlite/tables-generated.sql \
+    --type sqlite
+```
+
+**Hook handler with database detection**:
+```php
+public function onLoadExtensionSchemaUpdates( $updater ) {
+	$dbType = $updater->getDB()->getType();
+	$dir = __DIR__ . '/../sql';
+
+	// MySQL uses root directory, others use subdirectories
+	if ( $dbType !== 'mysql' ) {
+		$dir .= "/$dbType";
+	}
+
+	$updater->addExtensionTable(
+		'myextension_items',
+		"$dir/tables-generated.sql"
+	);
+}
+```
+
+**Why use abstract schema**:
+- Single source of truth for all database types
+- Automatic conversion to database-specific SQL
+- Consistent schema across different installations
+- Easier maintenance and updates
+
+**When to use direct SQL files**:
+- Legacy extensions (MediaWiki < 1.39)
+- Database-specific features or optimizations
+- Existing extensions being gradually migrated
 
 ## Running Updates
 
@@ -288,7 +352,7 @@ $result = $dbr->select(
 $dbw = wfGetDB( DB_PRIMARY );
 $dbw->update(
 	'myextension_items',
-	[ 
+	[
 		'item_name' => 'Updated Name',
 		'item_modified' => $dbw->timestamp()
 	],
@@ -477,7 +541,7 @@ Register in hook:
 ```php
 public function onLoadExtensionSchemaUpdates( $updater ) {
 	$dir = dirname( __DIR__, 2 );
-	
+
 	$updater->addExtensionField(
 		'myextension_items',
 		'item_category',
@@ -520,10 +584,10 @@ class MyDataMigrationMaintenance extends LoggedUpdateMaintenance {
 	public function getUpdateKey() {
 		return 'myextension-data-migration-v1';
 	}
-	
+
 	protected function doDBUpdates() {
 		$dbw = $this->getDB( DB_PRIMARY );
-		
+
 		// Perform migration
 		$dbw->update(
 			'myextension_items',
@@ -531,7 +595,7 @@ class MyDataMigrationMaintenance extends LoggedUpdateMaintenance {
 			[ 'item_category IS NULL' ],
 			__METHOD__
 		);
-		
+
 		return true;
 	}
 }
@@ -627,11 +691,11 @@ do {
 			'OFFSET' => $start,
 		]
 	);
-	
+
 	foreach ( $rows as $row ) {
 		// Process row
 	}
-	
+
 	$start += $batchSize;
 } while ( $rows->numRows() === $batchSize );
 ```
@@ -726,7 +790,7 @@ class MyDatabaseTest extends MediaWikiIntegrationTestCase {
 		parent::setUp();
 		$this->tablesUsed[] = 'myextension_items';
 	}
-	
+
 	public function testInsert() {
 		$dbw = $this->db;
 		$dbw->insert(
@@ -738,14 +802,14 @@ class MyDatabaseTest extends MediaWikiIntegrationTestCase {
 			],
 			__METHOD__
 		);
-		
+
 		$count = $dbw->selectField(
 			'myextension_items',
 			'COUNT(*)',
 			[ 'item_name' => 'Test' ],
 			__METHOD__
 		);
-		
+
 		$this->assertEquals( 1, $count );
 	}
 }

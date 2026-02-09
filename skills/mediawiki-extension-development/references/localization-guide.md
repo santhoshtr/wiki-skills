@@ -45,6 +45,106 @@ In `extension.json`:
 }
 ```
 
+**For multiple directories** (e.g., separate API messages):
+```json
+{
+	"MessagesDirs": {
+		"MyExtension": ["i18n", "i18n/api"]
+	}
+}
+```
+
+Create `i18n/api/en.json` for API-specific messages:
+```json
+{
+	"apihelp-myaction-summary": "Performs a custom action",
+	"apihelp-myaction-param-text": "Text to process",
+	"apihelp-myaction-example-1": "Process the text 'hello'"
+}
+```
+
+API messages use the `apihelp-` prefix and are displayed in API help pages.
+
+### ExtensionMessagesFiles (Special Files)
+
+For special page aliases and magic word translations, use `ExtensionMessagesFiles`:
+
+**In extension.json**:
+```json
+{
+	"ExtensionMessagesFiles": {
+		"MyExtensionAlias": "MyExtension.i18n.alias.php",
+		"MyExtensionMagic": "MyExtension.i18n.magic.php"
+	}
+}
+```
+
+**Special page aliases** (`MyExtension.i18n.alias.php`):
+```php
+<?php
+/**
+ * Aliases for special pages.
+ *
+ * @file
+ */
+
+$specialPageAliases = [];
+
+/** English (English) */
+$specialPageAliases['en'] = [
+	'MyPage' => [ 'MyPage', 'My Page' ],
+	'MyReport' => [ 'MyReport', 'My Report' ],
+];
+
+/** Dutch (Nederlands) */
+$specialPageAliases['nl'] = [
+	'MyPage' => [ 'MijnPagina' ],
+	'MyReport' => [ 'MijnRapport' ],
+];
+
+/** German (Deutsch) */
+$specialPageAliases['de'] = [
+	'MyPage' => [ 'MeineSeite' ],
+	'MyReport' => [ 'MeinBericht' ],
+];
+```
+
+**Magic word translations** (`MyExtension.i18n.magic.php`):
+```php
+<?php
+/**
+ * Internationalisation file for magic words.
+ *
+ * @file
+ */
+
+$magicWords = [];
+
+/** English (English) */
+$magicWords['en'] = [
+	// Parser function: {{#myfunction:arg}}
+	'myfunction' => [ 0, 'myfunction' ],
+
+	// Magic variable: {{MYWORD}}
+	'myword' => [ 0, 'MYWORD' ],
+];
+
+/** Dutch (Nederlands) */
+$magicWords['nl'] = [
+	'myfunction' => [ 0, 'mijnfunctie' ],
+	'myword' => [ 0, 'MIJNWOORD' ],
+];
+```
+
+**Magic word format**:
+- First parameter: `0` = case-insensitive, `1` = case-sensitive
+- Remaining parameters: Alternate names in that language
+
+**When to use ExtensionMessagesFiles**:
+- Special page aliases - Allow users to access special pages using translated names
+- Magic words - Allow parser functions and variables to use localized names
+- Not needed for regular UI messages (use MessagesDirs instead)
+
 ### 3. Use Messages in Code
 
 **In PHP (with context)**:
@@ -356,13 +456,13 @@ In `extension.json`:
 	mw.loader.using( 'ext.myextension', function () {
 		// Get message
 		var confirmMsg = mw.message( 'myextension-confirm' ).text();
-		
+
 		// With parameters
 		var successMsg = mw.message( 'myextension-success', userName ).text();
-		
+
 		// Parsed HTML
 		var htmlMsg = mw.message( 'myextension-intro' ).parse();
-		
+
 		// Check existence
 		if ( mw.message( 'myextension-optional' ).exists() ) {
 			// Use message

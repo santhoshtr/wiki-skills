@@ -363,7 +363,7 @@ global $wgSomeSetting; // Deprecated pattern
 ```php
 class MyExtensionTest extends MediaWikiIntegrationTestCase {
 	protected $tablesUsed = [ 'myextension_table' ];
-	
+
 	public function testFeature() {
 		$result = MyExtension::doSomething( $input );
 		$this->assertEquals( $expected, $result );
@@ -428,7 +428,7 @@ How to use the extension
 ```php
 /**
  * Process user input and store result
- * 
+ *
  * @param string $input User-provided input
  * @param User $user Current user
  * @return bool True on success, false on failure

@@ -206,6 +206,49 @@ Implement internationalization for all user-facing text:
 }
 ```
 
+**For API-specific messages**, use separate directory:
+```json
+{
+	"MessagesDirs": {
+		"MyExtension": ["i18n", "i18n/api"]
+	}
+}
+```
+
+Create `i18n/api/en.json` for API help messages with `apihelp-` prefix:
+```json
+{
+	"apihelp-myaction-summary": "Performs a custom action",
+	"apihelp-myaction-param-text": "Text to process",
+	"apihelp-myaction-example-1": "Process the text 'hello'"
+}
+```
+
+**For special page aliases**, use `ExtensionMessagesFiles`:
+```json
+{
+	"ExtensionMessagesFiles": {
+		"MyExtensionAlias": "MyExtension.i18n.alias.php"
+	}
+}
+```
+
+Create `MyExtension.i18n.alias.php`:
+```php
+<?php
+$specialPageAliases = [];
+
+$specialPageAliases['en'] = [
+	'MyPage' => [ 'MyPage', 'My Page' ],
+];
+
+$specialPageAliases['nl'] = [
+	'MyPage' => [ 'MijnPagina' ],
+];
+```
+
+See `assets/templates/MyExtension.i18n.alias.php` for complete template.
+
 4. Use in code:
 ```php
 // In special pages or contexts with IContextSource
@@ -318,15 +361,15 @@ use MediaWiki\Hook\BeforePageDisplayHook;
 use MediaWiki\Hook\ParserFirstCallInitHook;
 
 class MainHookHandler implements BeforePageDisplayHook, ParserFirstCallInitHook {
-	
+
 	public function onBeforePageDisplay( $out, $skin ): void {
 		$out->addModuleStyles( 'ext.myextension.styles' );
 	}
-	
+
 	public function onParserFirstCallInit( $parser ) {
 		$parser->setHook( 'myextension', [ $this, 'renderTag' ] );
 	}
-	
+
 	public function renderTag( $input, array $args, $parser, $frame ) {
 		return '<div class="myextension">' . htmlspecialchars( $input ) . '</div>';
 	}
@@ -338,6 +381,50 @@ class MainHookHandler implements BeforePageDisplayHook, ParserFirstCallInitHook 
 - Better IDE support and autocomplete
 - Dependency injection support
 - Cleaner separation of concerns
+
+#### Organizing Multiple Hook Handlers
+
+For larger extensions, organize hooks into multiple handler classes by domain or purpose:
+
+**extension.json**:
+```json
+{
+	"HookHandlers": {
+		"ui": {
+			"class": "MediaWiki\\Extension\\MyExtension\\Hooks\\UIHooks",
+			"services": [ "PermissionManager" ]
+		},
+		"parser": {
+			"class": "MediaWiki\\Extension\\MyExtension\\Hooks\\ParserHooks"
+		},
+		"database": {
+			"class": "MediaWiki\\Extension\\MyExtension\\Hooks\\DatabaseHooks"
+		}
+	},
+	"Hooks": {
+		"BeforePageDisplay": "ui",
+		"SkinTemplateNavigation::Universal": "ui",
+		"ParserFirstCallInit": "parser",
+		"ParserGetVariableValueSwitch": "parser",
+		"LoadExtensionSchemaUpdates": "database"
+	}
+}
+```
+
+**Handle deprecated hooks**:
+```json
+{
+	"Hooks": {
+		"SomeOldHook": {
+			"handler": "main",
+			"deprecated": true
+		},
+		"NewReplacementHook": "main"
+	}
+}
+```
+
+Marking hooks as deprecated prevents deprecation warnings when MediaWiki phases out old hooks.
 
 #### Common Hook Patterns
 
@@ -410,22 +497,22 @@ namespace MediaWiki\Extension\MyExtension\Specials;
 use SpecialPage;
 
 class SpecialMyPage extends SpecialPage {
-	
+
 	public function __construct() {
 		parent::__construct( 'MyPage' );
 	}
-	
+
 	public function execute( $subPage ) {
 		$this->setHeaders();
 		$this->outputHeader();
-		
+
 		$out = $this->getOutput();
 		$out->setPageTitle( $this->msg( 'myextension-mypage-title' ) );
 		$out->addWikiMsg( 'myextension-mypage-intro' );
-		
+
 		$out->addHTML( '<p>Hello from MyPage!</p>' );
 	}
-	
+
 	protected function getGroupName() {
 		return 'other';
 	}
@@ -467,15 +554,15 @@ use HTMLForm;
 use SpecialPage;
 
 class SpecialMyForm extends SpecialPage {
-	
+
 	public function __construct() {
 		parent::__construct( 'MyForm' );
 	}
-	
+
 	public function execute( $subPage ) {
 		$this->setHeaders();
 		$this->checkPermissions();
-		
+
 		$formDescriptor = [
 			'username' => [
 				'type' => 'text',
@@ -492,25 +579,25 @@ class SpecialMyForm extends SpecialPage {
 				'label-message' => 'myextension-form-sendcopy',
 			],
 		];
-		
+
 		$htmlForm = HTMLForm::factory( 'ooui', $formDescriptor, $this->getContext() );
 		$htmlForm
 			->setSubmitTextMsg( 'myextension-form-submit' )
 			->setSubmitCallback( [ $this, 'onSubmit' ] )
 			->show();
 	}
-	
+
 	public function onSubmit( array $data ) {
 		// Process form submission
 		$username = $data['username'];
 		$message = $data['message'];
-		
+
 		// Do something with the data
 		$this->getOutput()->addWikiMsg( 'myextension-form-success', $username );
-		
+
 		return true; // Or return Status object
 	}
-	
+
 	protected function getGroupName() {
 		return 'users';
 	}
@@ -532,7 +619,7 @@ public function __construct() {
 public function execute( $subPage ) {
 	$this->setHeaders();
 	$this->checkPermissions(); // Verifies user has required right
-	
+
 	// Page content for authorized users only
 }
 ```
@@ -553,6 +640,56 @@ Define the user right in `extension.json`:
 
 See `assets/templates/SpecialPageExample.php` for complete implementations.
 
+#### Includable Special Pages
+
+Includable special pages can be transcluded into wiki pages using `{{Special:PageName}}` syntax:
+
+**Create includable special page**:
+```php
+<?php
+namespace MediaWiki\Extension\MyExtension\Specials;
+
+use IncludableSpecialPage;
+
+class SpecialMyIncludable extends IncludableSpecialPage {
+
+	public function __construct() {
+		parent::__construct( 'MyIncludable' );
+	}
+
+	public function execute( $par = null ) {
+		if ( $this->including() ) {
+			// Content when transcluded: {{Special:MyIncludable}}
+			$this->getOutput()->addWikiTextAsInterface(
+				$this->msg( 'myextension-transcluded', $par )->text()
+			);
+		} else {
+			// Content when viewed directly at Special:MyIncludable
+			$this->setHeaders();
+			$this->getOutput()->addWikiTextAsInterface(
+				$this->msg( 'myextension-direct-view' )->text()
+			);
+		}
+	}
+}
+```
+
+**Register in extension.json**:
+```json
+{
+	"SpecialPages": {
+		"MyIncludable": "MediaWiki\\Extension\\MyExtension\\Specials\\SpecialMyIncludable"
+	}
+}
+```
+
+**Usage in wiki pages**:
+- Direct link: `[[Special:MyIncludable]]`
+- Transclusion: `{{Special:MyIncludable}}`
+- With parameter: `{{Special:MyIncludable/Item123}}`
+
+See `assets/templates/SpecialIncludableExample.php` for complete implementation.
+
 ### Workflow 4: Creating API Modules
 
 Extensions can provide API endpoints for programmatic access.
@@ -571,19 +708,19 @@ namespace MediaWiki\Extension\MyExtension\Api;
 use ApiBase;
 
 class ApiMyAction extends ApiBase {
-	
+
 	public function execute() {
 		$params = $this->extractRequestParams();
-		
+
 		$result = [
 			'success' => true,
 			'input' => $params['text'],
 			'output' => strtoupper( $params['text'] )
 		];
-		
+
 		$this->getResult()->addValue( null, $this->getModuleName(), $result );
 	}
-	
+
 	public function getAllowedParams() {
 		return [
 			'text' => [
@@ -592,7 +729,7 @@ class ApiMyAction extends ApiBase {
 			],
 		];
 	}
-	
+
 	public function getExamplesMessages() {
 		return [
 			'action=myaction&text=hello'
@@ -627,6 +764,84 @@ Response:
 }
 ```
 
+#### API Query List Modules
+
+Query list modules return lists of items and are accessed via `action=query&list=modulename`:
+
+**Create list module**:
+```php
+<?php
+namespace MediaWiki\Extension\MyExtension\Api;
+
+use ApiQueryBase;
+use ApiBase;
+
+class ApiQueryMyList extends ApiQueryBase {
+
+	public function __construct( $query, $moduleName ) {
+		// Third parameter is prefix for parameters (e.g., 'ml' for 'mllimit')
+		parent::__construct( $query, $moduleName, 'ml' );
+	}
+
+	public function execute() {
+		$params = $this->extractRequestParams();
+		$db = $this->getDB();
+
+		$res = $db->select(
+			'myextension_items',
+			[ 'item_id', 'item_name' ],
+			[],
+			__METHOD__,
+			[ 'LIMIT' => $params['limit'] ]
+		);
+
+		$items = [];
+		foreach ( $res as $row ) {
+			$items[] = [
+				'id' => (int)$row->item_id,
+				'name' => $row->item_name
+			];
+		}
+
+		$this->getResult()->addValue( [ 'query', $this->getModuleName() ], 'items', $items );
+	}
+
+	public function getAllowedParams() {
+		return [
+			'limit' => [
+				ApiBase::PARAM_TYPE => 'integer',
+				ApiBase::PARAM_DFLT => 10,
+				ApiBase::PARAM_MIN => 1,
+				ApiBase::PARAM_MAX => ApiBase::LIMIT_BIG1,
+			],
+		];
+	}
+
+	protected function getExamplesMessages() {
+		return [
+			'action=query&list=mylist' => 'apihelp-query+mylist-example-1',
+		];
+	}
+}
+```
+
+**Register in extension.json**:
+```json
+{
+	"APIListModules": {
+		"mylist": "MediaWiki\\Extension\\MyExtension\\Api\\ApiQueryMyList"
+	}
+}
+```
+
+**API module types**:
+- `APIModules` - Base action modules (e.g., `action=myaction`)
+- `APIListModules` - Query list modules (e.g., `action=query&list=mylist`)
+- `APIMetaModules` - Query meta modules (e.g., `action=query&meta=myinfo`)
+- `APIQueryModules` - Query property modules (e.g., `action=query&prop=myprop`)
+
+See `assets/templates/ApiQueryListExample.php` for complete implementation.
+
 #### REST API Module
 
 Modern REST API (MediaWiki 1.35+):
@@ -642,14 +857,14 @@ use MediaWiki\Rest\SimpleHandler;
 use Wikimedia\ParamValidator\ParamValidator;
 
 class HelloHandler extends SimpleHandler {
-	
+
 	public function run( $name ) {
 		return [
 			'message' => "Hello, $name!",
 			'timestamp' => wfTimestampNow()
 		];
 	}
-	
+
 	public function getParamSettings() {
 		return [
 			'name' => [
@@ -696,6 +911,68 @@ Response:
 - **Rate limiting**: Consider using MediaWiki's rate limiting hooks
 - **Sanitize output**: Escape user-provided content
 
+#### Custom Page Actions
+
+Actions add custom tabs and functionality to wiki pages (similar to "edit", "history"):
+
+**Create action class**:
+```php
+<?php
+namespace MediaWiki\Extension\MyExtension\Actions;
+
+use FormlessAction;
+
+class MyCustomAction extends FormlessAction {
+
+	public function getName() {
+		return 'myaction';
+	}
+
+	protected function getDescription() {
+		return ''; // Empty string to disable subtitle
+	}
+
+	public function onView() {
+		return null;
+	}
+
+	public function show() {
+		parent::show();
+		$this->getOutput()->addWikiTextAsInterface(
+			$this->msg( 'myextension-action-text', $this->getTitle()->getPrefixedText() )->text()
+		);
+	}
+}
+```
+
+**Register in extension.json**:
+```json
+{
+	"Actions": {
+		"myaction": "MediaWiki\\Extension\\MyExtension\\Actions\\MyCustomAction"
+	}
+}
+```
+
+**Add action tab to navigation** (in hook handler):
+```php
+public function onSkinTemplateNavigation__Universal( $skin, &$content_navigation ): void {
+	$title = $skin->getTitle();
+
+	if ( $title && !$title->isSpecialPage() ) {
+		$content_navigation['actions']['myaction'] = [
+			'class' => $skin->getRequest()->getText( 'action' ) === 'myaction' ? 'selected' : false,
+			'text' => $skin->msg( 'myextension-action-tab' )->text(),
+			'href' => $title->getLocalURL( 'action=myaction' ),
+		];
+	}
+}
+```
+
+**Access**: Navigate to any page and add `?action=myaction` to the URL, or click the tab.
+
+See `assets/templates/ActionExample.php` for complete implementation.
+
 ### Workflow 5: Extending Wiki Markup
 
 Add custom tags, parser functions, and variables to wiki content.
@@ -713,14 +990,14 @@ public function onParserFirstCallInit( $parser ) {
 public function renderMyTag( $input, array $args, $parser, $frame ) {
 	// $input: Content between tags
 	// $args: Tag attributes (e.g., <myextension foo="bar">)
-	
+
 	$output = '<div class="myextension-output">';
 	$output .= htmlspecialchars( $input );
 	$output .= '</div>';
-	
+
 	// Parse wikitext in input
 	// $parsed = $parser->recursiveTagParse( $input, $frame );
-	
+
 	return $output;
 }
 ```
@@ -742,7 +1019,7 @@ public function onParserFirstCallInit( $parser ) {
 public function renderFunction( $parser, $arg1 = '', $arg2 = '' ) {
 	// Process arguments
 	$result = strtoupper( $arg1 ) . ' - ' . strtolower( $arg2 );
-	
+
 	// Return array with output and options
 	return [ $result, 'noparse' => true, 'isHTML' => false ];
 }
@@ -786,7 +1063,40 @@ Usage in wiki:
 {{MYCUSTOMVAR}}
 ```
 
-See MediaWiki documentation for complete parser extension patterns.
+#### Localizing Parser Extensions
+
+For parser functions and magic words, use `ExtensionMessagesFiles` to provide translations:
+
+**Create `MyExtension.i18n.magic.php`**:
+```php
+<?php
+$magicWords = [];
+
+/** English */
+$magicWords['en'] = [
+	'myfunction' => [ 0, 'myfunction' ],
+	'mycustomvar' => [ 0, 'MYCUSTOMVAR' ],
+];
+
+/** Dutch */
+$magicWords['nl'] = [
+	'myfunction' => [ 0, 'mijnfunctie' ],
+	'mycustomvar' => [ 0, 'MIJNCUSTOMVAR' ],
+];
+```
+
+**Register in extension.json**:
+```json
+{
+	"ExtensionMessagesFiles": {
+		"MyExtensionMagic": "MyExtension.i18n.magic.php"
+	}
+}
+```
+
+This allows users to use localized magic word names in their language.
+
+See `assets/templates/MyExtension.i18n.magic.php` for complete template and MediaWiki documentation for parser extension patterns.
 
 ### Workflow 6: Adding Database Tables
 
@@ -847,13 +1157,13 @@ CREATE TABLE /*_*/myextension_items (
 ```php
 public function onLoadExtensionSchemaUpdates( $updater ) {
 	$dir = dirname( __DIR__, 2 );
-	
+
 	// For abstract schema (MW 1.39+)
 	$updater->addExtensionTable(
 		'myextension_items',
 		"$dir/sql/tables.json"
 	);
-	
+
 	// Or for SQL files
 	// $updater->addExtensionTable(
 	// 	'myextension_items',
@@ -866,6 +1176,44 @@ public function onLoadExtensionSchemaUpdates( $updater ) {
 ```bash
 php maintenance/update.php
 ```
+
+#### Multi-Database Support
+
+Support MySQL, PostgreSQL, and SQLite using abstract schema (recommended):
+
+**Directory structure**:
+```
+sql/
+├── tables.json              # Abstract schema
+├── tables-generated.sql     # Generated MySQL SQL
+├── postgres/
+│   └── tables-generated.sql
+└── sqlite/
+    └── tables-generated.sql
+```
+
+**Generate SQL from abstract schema**:
+```bash
+php maintenance/generateSchemaSql.php --json sql/tables.json --sql sql/tables-generated.sql
+php maintenance/generateSchemaSql.php --json sql/tables.json --sql sql/postgres/tables-generated.sql --type postgres
+php maintenance/generateSchemaSql.php --json sql/tables.json --sql sql/sqlite/tables-generated.sql --type sqlite
+```
+
+**Hook handler with database detection**:
+```php
+public function onLoadExtensionSchemaUpdates( $updater ) {
+	$dbType = $updater->getDB()->getType();
+	$dir = __DIR__ . '/../sql';
+
+	if ( $dbType !== 'mysql' ) {
+		$dir .= "/$dbType";
+	}
+
+	$updater->addExtensionTable( 'myextension_items', "$dir/tables-generated.sql" );
+}
+```
+
+This pattern ensures your extension works across different database systems used by MediaWiki installations.
 
 #### Using the Database
 
@@ -1104,10 +1452,10 @@ namespace MediaWiki\Extension\MyExtension;
  * Example class demonstrating coding conventions
  */
 class ExampleClass {
-	
+
 	/**
 	 * Process some data
-	 * 
+	 *
 	 * @param string $input User input
 	 * @param array $options Processing options
 	 * @return string Processed output
@@ -1116,13 +1464,13 @@ class ExampleClass {
 		if ( empty( $input ) ) {
 			return '';
 		}
-		
+
 		$result = strtoupper( $input );
-		
+
 		if ( isset( $options['reverse'] ) && $options['reverse'] ) {
 			$result = strrev( $result );
 		}
-		
+
 		return $result;
 	}
 }
@@ -1187,9 +1535,41 @@ In `extension.json`:
 			"styles": "resources/css/styles.css",
 			"dependencies": ["mediawiki.api"],
 			"messages": ["myextension-js-message"]
+		},
+		"ext.myextension.module": {
+			"packageFiles": [
+				"resources/js/module.js",
+				"resources/js/utils.js"
+			],
+			"dependencies": ["mediawiki.util"],
+			"messages": ["myextension-module-message"]
 		}
 	}
 }
+```
+
+**packageFiles vs scripts**:
+- `scripts`: Traditional concatenated JavaScript files
+- `packageFiles`: Modern ES6 modules with `require()` and `module.exports`
+
+With packageFiles, use modular JavaScript:
+```javascript
+// resources/js/utils.js
+module.exports = {
+	formatData: function(data) {
+		return data.toUpperCase();
+	}
+};
+
+// resources/js/module.js
+var utils = require('./utils.js');
+
+module.exports = {
+	init: function() {
+		var formatted = utils.formatData('hello');
+		mw.log(formatted); // "HELLO"
+	}
+};
 ```
 
 In hook:
@@ -1204,7 +1584,7 @@ In JavaScript:
 mw.loader.using('ext.myextension.init', function() {
 	// Access messages
 	var message = mw.message('myextension-js-message').text();
-	
+
 	// Use MW API
 	new mw.Api().get({
 		action: 'myaction',
@@ -1259,11 +1639,11 @@ namespace MediaWiki\Extension\MyExtension\Services;
 
 class MyService {
 	private $cache;
-	
+
 	public function __construct( $cache ) {
 		$this->cache = $cache;
 	}
-	
+
 	public function doSomething() {
 		// Use injected dependencies
 	}
@@ -1313,29 +1693,29 @@ namespace MediaWiki\Extension\MyExtension\Tests;
 use MediaWikiIntegrationTestCase;
 
 class MyExtensionTest extends MediaWikiIntegrationTestCase {
-	
+
 	public function testBasicFunction() {
 		$result = strtoupper( 'hello' );
 		$this->assertSame( 'HELLO', $result );
 	}
-	
+
 	public function testWithDatabase() {
 		$this->tablesUsed[] = 'myextension_items';
-		
+
 		$dbw = $this->db;
 		$dbw->insert(
 			'myextension_items',
 			[ 'item_name' => 'Test' ],
 			__METHOD__
 		);
-		
+
 		$count = $dbw->selectField(
 			'myextension_items',
 			'COUNT(*)',
 			[],
 			__METHOD__
 		);
-		
+
 		$this->assertGreaterThan( 0, $count );
 	}
 }
@@ -1364,6 +1744,55 @@ Run parser tests:
 ```bash
 php tests/parser/parserTests.php --file=extensions/MyExtension/tests/parser/myExtensionTests.txt
 ```
+
+### QUnit JavaScript Tests
+
+Test JavaScript modules using MediaWiki's QUnit integration:
+
+**Register tests in extension.json**:
+```json
+{
+	"QUnitTestModule": {
+		"localBasePath": "tests/qunit/",
+		"remoteExtPath": "MyExtension/tests/qunit/",
+		"scripts": [
+			"ext.myextension.test.js"
+		],
+		"dependencies": [
+			"ext.myextension.module"
+		]
+	}
+}
+```
+
+**Create test file** `tests/qunit/ext.myextension.test.js`:
+```javascript
+QUnit.module( 'ext.myextension', QUnit.newMwEnvironment(), function ( hooks ) {
+
+	hooks.beforeEach( function () {
+		mw.config.set( {
+			wgMyExtensionSetting: 'test-value'
+		} );
+	} );
+
+	QUnit.test( 'Module exports expected interface', function ( assert ) {
+		var myModule = require( 'ext.myextension.module' );
+
+		assert.strictEqual( typeof myModule.init, 'function', 'init method exists' );
+	} );
+
+	QUnit.test( 'Function produces correct output', function ( assert ) {
+		var myModule = require( 'ext.myextension.module' );
+		var result = myModule.formatData( 'hello' );
+
+		assert.strictEqual( result, 'HELLO', 'Formats data correctly' );
+	} );
+} );
+```
+
+**Run tests**: Navigate to `Special:JavaScriptTest/qunit` in your browser.
+
+See `assets/templates/qunit-test-example.js` for complete patterns.
 
 ### Common Debugging Techniques
 

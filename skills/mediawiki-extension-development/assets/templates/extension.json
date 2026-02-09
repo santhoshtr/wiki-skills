@@ -18,8 +18,13 @@
 	},
 	"MessagesDirs": {
 		"MyExtension": [
-			"i18n"
+			"i18n",
+			"i18n/api"
 		]
+	},
+	"ExtensionMessagesFiles": {
+		"MyExtensionAlias": "MyExtension.i18n.alias.php",
+		"MyExtensionMagic": "MyExtension.i18n.magic.php"
 	},
 	"config": {
 		"MyExtensionEnableFeature": {
@@ -44,10 +49,17 @@
 		}
 	},
 	"SpecialPages": {
-		"MyPage": "MediaWiki\\Extension\\MyExtension\\Specials\\SpecialMyPage"
+		"MyPage": "MediaWiki\\Extension\\MyExtension\\Specials\\SpecialMyPage",
+		"MyIncludable": "MediaWiki\\Extension\\MyExtension\\Specials\\SpecialMyIncludable"
+	},
+	"Actions": {
+		"myaction": "MediaWiki\\Extension\\MyExtension\\Actions\\MyCustomAction"
 	},
 	"APIModules": {
 		"myaction": "MediaWiki\\Extension\\MyExtension\\Api\\ApiMyAction"
+	},
+	"APIListModules": {
+		"mylist": "MediaWiki\\Extension\\MyExtension\\Api\\ApiQueryMyList"
 	},
 	"ResourceModules": {
 		"ext.myextension.init": {
@@ -61,11 +73,34 @@
 				"myextension-js-message",
 				"myextension-js-confirm"
 			]
+		},
+		"ext.myextension.module": {
+			"packageFiles": [
+				"resources/js/module.js",
+				"resources/js/utils.js"
+			],
+			"dependencies": [
+				"mediawiki.util",
+				"mediawiki.api"
+			],
+			"messages": [
+				"myextension-module-message"
+			]
 		}
 	},
 	"ResourceFileModulePaths": {
 		"localBasePath": "",
 		"remoteExtPath": "MyExtension"
+	},
+	"QUnitTestModule": {
+		"localBasePath": "tests/qunit/",
+		"remoteExtPath": "MyExtension/tests/qunit/",
+		"scripts": [
+			"ext.myextension.test.js"
+		],
+		"dependencies": [
+			"ext.myextension.module"
+		]
 	},
 	"AvailableRights": [
 		"myextension-admin",
