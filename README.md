@@ -15,7 +15,7 @@ Skills follow the [Agent Skills](https://agentskills.io/) format.
 ## Installation
 
 ```bash
-npx skills add https://gitlab.wikimedia.org/santhosh/wiki-skills
+npx skills add git@gitlab.wikimedia.org:santhosh/wiki-skills.git
 ```
 
 ## Usage
