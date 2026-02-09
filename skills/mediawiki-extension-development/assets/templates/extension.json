@@ -1,0 +1,82 @@
+{
+	"name": "MyExtension",
+	"author": [
+		"Your Name",
+		"Contributor Name"
+	],
+	"url": "https://www.mediawiki.org/wiki/Extension:MyExtension",
+	"descriptionmsg": "myextension-desc",
+	"version": "1.0.0",
+	"license-name": "GPL-2.0-or-later",
+	"type": "other",
+	"requires": {
+		"MediaWiki": ">= 1.39.0"
+	},
+	"manifest_version": 2,
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\MyExtension\\": "includes/"
+	},
+	"MessagesDirs": {
+		"MyExtension": [
+			"i18n"
+		]
+	},
+	"config": {
+		"MyExtensionEnableFeature": {
+			"value": true,
+			"description": "Enable the main feature of MyExtension"
+		},
+		"MyExtensionMaxItems": {
+			"value": 100,
+			"description": "Maximum number of items to display"
+		}
+	},
+	"Hooks": {
+		"BeforePageDisplay": "main",
+		"PageSaveComplete": "main"
+	},
+	"HookHandlers": {
+		"main": {
+			"class": "MediaWiki\\Extension\\MyExtension\\Hooks\\MainHookHandler",
+			"services": [
+				"MainWANObjectCache"
+			]
+		}
+	},
+	"SpecialPages": {
+		"MyPage": "MediaWiki\\Extension\\MyExtension\\Specials\\SpecialMyPage"
+	},
+	"APIModules": {
+		"myaction": "MediaWiki\\Extension\\MyExtension\\Api\\ApiMyAction"
+	},
+	"ResourceModules": {
+		"ext.myextension.init": {
+			"scripts": "resources/js/init.js",
+			"styles": "resources/css/styles.css",
+			"dependencies": [
+				"mediawiki.api",
+				"mediawiki.util"
+			],
+			"messages": [
+				"myextension-js-message",
+				"myextension-js-confirm"
+			]
+		}
+	},
+	"ResourceFileModulePaths": {
+		"localBasePath": "",
+		"remoteExtPath": "MyExtension"
+	},
+	"AvailableRights": [
+		"myextension-admin",
+		"myextension-use"
+	],
+	"GroupPermissions": {
+		"sysop": {
+			"myextension-admin": true
+		},
+		"user": {
+			"myextension-use": true
+		}
+	}
+}

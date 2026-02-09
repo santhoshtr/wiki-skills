@@ -1,0 +1,43 @@
+{
+	"@metadata": {
+		"authors": [
+			"Your Name"
+		]
+	},
+	"myextension-desc": "{{desc|name=MyExtension|url=https://www.mediawiki.org/wiki/Extension:MyExtension}}",
+	"mypage": "{{doc-special|MyPage}}",
+	"myextension-mypage-title": "Title of the Special:MyPage page",
+	"myextension-mypage-intro": "Introduction text shown at the top of Special:MyPage",
+	"myextension-form-name": "Label for the name input field",
+	"myextension-form-name-help": "Help text displayed below the name field",
+	"myextension-form-description": "Label for the description textarea",
+	"myextension-form-category": "Label for the category dropdown",
+	"myextension-form-enabled": "Label for the enabled checkbox",
+	"myextension-form-submit": "Text on the submit button",
+	"myextension-category-general": "Option for general category",
+	"myextension-category-special": "Option for special category",
+	"myextension-category-other": "Option for other category",
+	"myextension-success-created": "Success message after creating an item. Parameters:\n* $1 - Item ID\n* $2 - Item name",
+	"myextension-view-item": "Link text to view an item",
+	"myextension-error-name-too-short": "Error message when name is too short",
+	"myextension-error-not-found": "Error message when item is not found",
+	"myextension-list-empty": "Message shown when no items exist",
+	"myextension-list-id": "Column header for ID in items list",
+	"myextension-list-name": "Column header for name in items list",
+	"myextension-list-category": "Column header for category in items list",
+	"myextension-list-created": "Column header for creation date in items list",
+	"myextension-item-title": "Page title when viewing a single item. Parameters:\n* $1 - Item name",
+	"myextension-item-id": "Label for item ID field",
+	"myextension-item-name": "Label for item name field",
+	"myextension-item-description": "Label for item description field",
+	"myextension-item-category": "Label for item category field",
+	"myextension-item-created": "Label for item creation date field",
+	"myextension-item-no-description": "Text shown when item has no description",
+	"myextension-page-notice": "Notice displayed on pages enhanced by MyExtension",
+	"myextension-tag-empty": "Error message for empty tag content",
+	"myextension-js-message": "Example JavaScript message",
+	"myextension-js-confirm": "Confirmation prompt in JavaScript",
+	"myextension-api-error-invalid": "API error message for invalid input",
+	"right-myextension-admin": "{{doc-right|myextension-admin}}",
+	"right-myextension-use": "{{doc-right|myextension-use}}"
+}

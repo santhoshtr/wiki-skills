@@ -10,6 +10,7 @@ Skills follow the [Agent Skills](https://agentskills.io/) format.
 - **[wikidata-natural-query](skills/wikidata-natural-query/)** - Query Wikidata using natural language for entity information and relationships
 - **[wikipedia-rest-api](skills/wikipedia-rest-api/)** - Comprehensive guide to Wikipedia REST API with code generation for multiple languages
 - **[mediawiki-database-tables](skills/mediawiki-database-tables/)** - Master MediaWiki database schema with optimized query patterns
+- **[mediawiki-extension-development](skills/mediawiki-extension-development/)** - Create MediaWiki extensions from setup to production deployment
 - **[codex-design-tokens](skills/codex-design-tokens/)** - Build UIs using Wikimedia Codex design tokens for consistent styling
 
 ## Installation
@@ -28,6 +29,9 @@ Draft a Wikipedia article about Marie Curie's Nobel Prizes
 ```
 ```
 What is the population of France? (uses Wikidata)
+```
+```
+Create a MediaWiki extension that adds a special page for user statistics
 ```
 ```
 Create a simple website listing latest 10 contributors to a given wiki page using Codex design tokens

@@ -1,0 +1,43 @@
+{
+	"@metadata": {
+		"authors": [
+			"Your Name"
+		]
+	},
+	"myextension-desc": "Adds custom functionality to MediaWiki",
+	"mypage": "My Page",
+	"myextension-mypage-title": "My Custom Page",
+	"myextension-mypage-intro": "This special page provides a form to submit items.",
+	"myextension-form-name": "Name:",
+	"myextension-form-name-help": "Enter a unique name for the item",
+	"myextension-form-description": "Description:",
+	"myextension-form-category": "Category:",
+	"myextension-form-enabled": "Enable this item",
+	"myextension-form-submit": "Submit",
+	"myextension-category-general": "General",
+	"myextension-category-special": "Special",
+	"myextension-category-other": "Other",
+	"myextension-success-created": "Successfully created item $1: $2",
+	"myextension-view-item": "View item",
+	"myextension-error-name-too-short": "Name must be at least 3 characters long",
+	"myextension-error-not-found": "Item not found",
+	"myextension-list-empty": "No items found",
+	"myextension-list-id": "ID",
+	"myextension-list-name": "Name",
+	"myextension-list-category": "Category",
+	"myextension-list-created": "Created",
+	"myextension-item-title": "$1",
+	"myextension-item-id": "ID",
+	"myextension-item-name": "Name",
+	"myextension-item-description": "Description",
+	"myextension-item-category": "Category",
+	"myextension-item-created": "Created",
+	"myextension-item-no-description": "No description provided",
+	"myextension-page-notice": "This page is enhanced by MyExtension",
+	"myextension-tag-empty": "Error: Empty tag content",
+	"myextension-js-message": "Hello from JavaScript!",
+	"myextension-js-confirm": "Are you sure?",
+	"myextension-api-error-invalid": "Invalid input provided",
+	"right-myextension-admin": "Administer MyExtension",
+	"right-myextension-use": "Use MyExtension features"
+}
