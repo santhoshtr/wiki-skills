@@ -28,6 +28,13 @@ This semantic approach ensures:
 - Use for all primary readable text
 - Example: paragraph text, list items
 
+**`--color-base--hover` (#404244)**
+
+- Hover state for base text color
+- Use when base-colored text becomes interactive
+- Provides subtle feedback on hover
+- Example: interactive labels, clickable metadata
+
 **`--color-emphasized` (#101418)**
 
 - Darker, stronger text
