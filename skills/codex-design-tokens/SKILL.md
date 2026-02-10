@@ -5,7 +5,7 @@ description: Build web UIs using Wikimedia Codex design tokens (CSS custom prope
 
 # Wikimedia Codex Design Tokens
 
-Design tokens are the smallest units that store visual styles and design decisions. The Wikimedia Codex design system provides 180+ tokens in CSS custom property format, enabling consistent UI development across applications. This skill helps developers use these tokens to build accessible, themeable web interfaces.
+Design tokens are the smallest units that store visual styles and design decisions. The Wikimedia Codex design system provides 380+ tokens in CSS custom property format, enabling consistent UI development across applications. This skill helps developers use these tokens to build accessible, themeable web interfaces.
 
 ## When to Use This Skill
 
@@ -30,7 +30,7 @@ The simplest approach uses CDN links:
 <!-- Light mode tokens (always loaded) -->
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css"
+  href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui.css"
 />
 
 <!-- Dark mode tokens (loaded when prefers-color-scheme: dark) -->
@@ -134,7 +134,7 @@ Codex provides automatic dark mode support through media queries:
 <!-- Light mode (always loaded) -->
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css"
+  href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui.css"
 />
 
 <!-- Dark mode (conditional) -->
@@ -172,6 +172,158 @@ For MediaWiki skins and extensions:
 3. **In extensions**: Include tokens in your extension's resources
 4. **See**: `references/dark-mode-guide.md` for detailed MediaWiki integration
 
+### 7. Layout & Stacking with Z-Index
+
+Use semantic z-index tokens for predictable element layering:
+
+**Basic stacking hierarchy** (lowest to highest):
+
+- `--z-index-base` (0): Default layer for content
+- `--z-index-above-content` (1): Elements above content
+- `--z-index-toolbar` (2): Toolbars and sticky navigation
+- `--z-index-dropdown` (50): Dropdown menus
+- `--z-index-sticky` (100): Sticky headers/footers
+- `--z-index-fixed` (200): Fixed position elements
+- `--z-index-overlay` (450): Modal overlays and dialogs
+- `--z-index-popover` (700): Popovers
+- `--z-index-tooltip` (800): Tooltips
+- `--z-index-toast-notification` (900): Toast notifications
+- `--z-index-top` (9999): Absolutely top layer
+
+**Example usage**:
+
+```css
+.dropdown-menu {
+  position: absolute;
+  z-index: var(--z-index-dropdown);
+}
+
+.modal-overlay {
+  position: fixed;
+  z-index: var(--z-index-overlay-backdrop);
+}
+
+.modal-dialog {
+  position: fixed;
+  z-index: var(--z-index-overlay);
+}
+
+.tooltip {
+  position: absolute;
+  z-index: var(--z-index-tooltip);
+}
+```
+
+**Component-internal stacking**: Use `--z-index-stacking-0` through `--z-index-stacking-3` for layering elements within a single component.
+
+### 8. Spacing System
+
+Use consistent spacing tokens for margins, padding, and gaps:
+
+**Standard spacing scale** (use these for most layouts):
+
+- `--spacing-50` (8px): Tight spacing
+- `--spacing-75` (12px): Compact spacing
+- `--spacing-100` (16px): Default spacing
+- `--spacing-150` (24px): Medium spacing
+- `--spacing-200` (32px): Large spacing
+- `--spacing-300` (48px): Extra large spacing
+
+**Example usage**:
+
+```css
+.card {
+  padding: var(--spacing-100);
+  margin-bottom: var(--spacing-150);
+  gap: var(--spacing-75);
+}
+
+.section {
+  padding: var(--spacing-200) var(--spacing-100);
+  margin-top: var(--spacing-300);
+}
+```
+
+**Size tokens for dimensions**: Use `--size-*` tokens for widths, heights, and other dimensions:
+
+```css
+.icon {
+  width: var(--size-100);   /* 1rem = 16px */
+  height: var(--size-100);
+}
+
+.button {
+  min-height: var(--size-200);  /* 2rem = 32px */
+  padding: 0 var(--spacing-100);
+}
+```
+
+### 9. Animation & Transitions
+
+Use token-based animations for consistency:
+
+**Basic transitions**:
+
+```css
+.button {
+  transition-property: var(--transition-property-base);
+  transition-duration: var(--transition-duration-base);
+  transition-timing-function: var(--transition-timing-function-user);
+}
+
+.button:hover {
+  background-color: var(--background-color-progressive--hover);
+}
+```
+
+**Fade effects**:
+
+```css
+.modal {
+  transition-property: var(--transition-property-fade);
+  transition-duration: var(--transition-duration-medium);
+  opacity: 0;
+}
+
+.modal.is-visible {
+  opacity: var(--opacity-base);
+}
+```
+
+**Icon transitions**:
+
+```css
+.icon {
+  transition-property: var(--transition-property-icon);
+  transition-duration: var(--transition-duration-base);
+  color: var(--color-base);
+}
+
+.icon:hover {
+  color: var(--color-progressive);
+}
+```
+
+**Loading spinners** (use animation tokens):
+
+```css
+@keyframes spin {
+  from {
+    transform: var(--transform-progress-indicator-spinner-start);
+  }
+  to {
+    transform: var(--transform-progress-indicator-spinner-end);
+  }
+}
+
+.spinner {
+  animation-name: spin;
+  animation-duration: var(--animation-duration-fast);
+  animation-timing-function: var(--animation-timing-function-base);
+  animation-iteration-count: var(--animation-iteration-count-base);
+}
+```
+
 ## Token Categories Reference
 
 ### Colors (~90 tokens)
@@ -208,22 +360,101 @@ Colors for borders, dividers, and outlines:
 
 → See `references/tokens-complete.md`
 
-### Typography (~16 tokens)
+### Typography (~30 tokens)
 
-Font sizing and line-height scale:
+Font sizing, line-height, family, and weight:
 
 - **Font sizes**: `--font-size-x-small` (0.75rem) to `--font-size-xxx-large` (1.75rem)
 - **Line heights**: matching scale (`--line-height-x-small` to `--line-height-xxx-large`)
+- **Font families**: `--font-family-system-sans`, `--font-family-serif`, `--font-family-monospace`
+- **Font weights**: `--font-weight-hairline` (100) to `--font-weight-bold` (700)
 - **Content**: `--line-height-content` for user-generated content
 
 → See `references/typography-tokens.md`
 
+### Spacing & Sizing (~55 tokens)
+
+Comprehensive sizing and spacing scale for consistent layouts:
+
+- **Size scale**: `--size-0` to `--size-5600` (0 to 56rem), plus absolute pixel values
+- **Spacing scale**: `--spacing-0` to `--spacing-400` (0 to 64px) for margins and padding
+- **Viewport sizes**: `--size-viewport-width-full`, `--size-viewport-height-full`
+- **Percentage sizes**: `--size-third` (33.33%), `--size-half` (50%), `--size-full` (100%), `--size-double` (200%)
+- **Content sizes**: `--size-content-min`, `--size-content-fit`, `--size-content-max`
+- **Min sizes**: Interactive targets (`--min-size-interactive-pointer`, `--min-size-interactive-touch`), icons, inputs
+- **Max widths**: Breakpoints for mobile, tablet, desktop, desktop-wide
+
+→ See `references/tokens-complete.md`
+
+### Layout & Stacking (~15 tokens)
+
+Z-index tokens for managing element layering:
+
+- **Layout z-index**: `--z-index-bottom` (-100) to `--z-index-top` (9999)
+- **Semantic layers**: `--z-index-dropdown` (50), `--z-index-overlay` (450), `--z-index-tooltip` (800), `--z-index-toast-notification` (900)
+- **Stacking context**: `--z-index-stacking-0` to `--z-index-stacking-3` for component-internal layering
+
+Use semantic z-index tokens instead of hardcoded values for predictable stacking behavior.
+
+### Border Tokens (~25 tokens)
+
+Comprehensive border properties beyond just colors:
+
+- **Border widths**: `--border-width-base` (1px), `--border-width-thick` (2px)
+- **Border styles**: `--border-style-base` (solid), `--border-style-dashed`
+- **Border radius**: `--border-radius-base` (2px), `--border-radius-sharp` (0), `--border-radius-pill` (9999px), `--border-radius-circle` (50%)
+- **Composite borders**: `--border-base`, `--border-subtle`, `--border-progressive`, `--border-destructive` (combines width, style, color)
+
+→ See `references/tokens-complete.md`
+
+### Box Shadows (~20 tokens)
+
+Comprehensive shadow system with directional variants:
+
+- **Shadow sizes**: `--box-shadow-small`, `--box-shadow-medium`, `--box-shadow-large`
+- **Directional shadows**: `--box-shadow-outset-small-top`, `--box-shadow-outset-small-bottom`, `--box-shadow-outset-small-start`
+- **Inset shadows**: `--box-shadow-inset-small`, `--box-shadow-inset-medium`, `--box-shadow-inset-medium-vertical`
+- **Shadow colors**: Base, progressive, destructive, inverted with state variants
+- **Around/below**: `--box-shadow-outset-medium-around`, `--box-shadow-outset-large-below`
+
+→ See `references/tokens-complete.md`
+
+### Animation & Transitions (~15 tokens)
+
+Timing and animation properties:
+
+- **Transition duration**: `--transition-duration-base` (100ms), `--transition-duration-medium` (250ms)
+- **Transition properties**: `--transition-property-base`, `--transition-property-fade`, `--transition-property-icon`
+- **Timing functions**: `--transition-timing-function-system` (ease), `--transition-timing-function-user` (ease-out)
+- **Animation duration**: `--animation-duration-fast` (1000ms) to `--animation-duration-slow` (2000ms)
+- **Animation delays**: `--animation-delay-none`, `--animation-delay-medium`, `--animation-delay-slow`
+- **Animation functions**: `--animation-timing-function-base`, `--animation-timing-function-bouncing`
+
+Use these for smooth, consistent animations across the interface.
+
+### Opacity (~8 tokens)
+
+Opacity levels for various UI elements:
+
+- **General opacity**: `--opacity-base` (1), `--opacity-medium` (0.65), `--opacity-low` (0.3), `--opacity-transparent` (0)
+- **Icon opacity**: `--opacity-icon-base`, `--opacity-icon-base--hover`, `--opacity-icon-base--selected`, `--opacity-icon-base--disabled`
+
+### Cursor States (~12 tokens)
+
+Cursor types for different interactions:
+
+- **Base cursors**: `--cursor-base`, `--cursor-base--hover` (pointer), `--cursor-base--disabled`
+- **Interaction cursors**: `--cursor-grab`, `--cursor-grabbing`, `--cursor-move`, `--cursor-text`
+- **Utility cursors**: `--cursor-help`, `--cursor-not-allowed`, `--cursor-zoom-in`, `--cursor-zoom-out`
+- **Resize cursors**: `--cursor-resize-nesw`, `--cursor-resize-nwse`
+
 ### Visual Effects
 
-- **Box shadows**: Colors for shadows in different states
-- **Opacity**: Icon opacity levels (base, hover, selected, disabled)
 - **Filters**: Icon invert filter
 - **Mix blend modes**: Normal and multiply
+- **Transforms**: Checkbox tick rotation, progress indicator spinner
+- **Text decoration**: None, underline, line-through
+- **Text overflow**: Clip, ellipsis
 
 → See `references/tokens-complete.md`
 
@@ -236,17 +467,31 @@ Font sizing and line-height scale:
 
 Semantic tokens describe purpose (progressive action, destructive action) not color values.
 
-### 2. Use CSS calc() for Token Math
+### 2. Use the Spacing Scale Consistently
+
+✓ **Good**: `padding: var(--spacing-100);` (consistent, maintainable)
+✗ **Bad**: `padding: 15px;` (arbitrary value breaks design system)
+
+Use spacing tokens (`--spacing-*`) for margins, padding, and gaps. Use size tokens (`--size-*`) for widths and heights.
+
+### 3. Use Z-Index Tokens for Layering
+
+✓ **Good**: `z-index: var(--z-index-dropdown);` (predictable stacking)
+✗ **Bad**: `z-index: 999;` (arbitrary value, can cause stacking conflicts)
+
+The z-index system ensures all overlays, dropdowns, and modals stack correctly.
+
+### 4. Use CSS calc() for Token Math
 
 When combining tokens:
 
 ```css
 /* Scale a token value */
 width: calc(var(--font-size-medium) * 2);
-padding: calc(var(--font-size-large) * 0.5);
+padding: calc(var(--spacing-100) * 0.5);
+```
 
-
-### 3. Design for Both Light and Dark Modes
+### 5. Design for Both Light and Dark Modes
 
 Test every component in both modes:
 
@@ -254,14 +499,14 @@ Test every component in both modes:
 - Verify contrast ratios remain acceptable
 - Check that secondary colors work in both modes
 
-### 4. Follow the Token Hierarchy
+### 6. Follow the Token Hierarchy
 
 - **Progressive**: Primary actions, main CTA (blue)
 - **Destructive**: Dangerous actions, delete buttons (red)
 - **Neutral**: Secondary actions, default state (gray)
 - **Status colors**: Error (red), Warning (orange), Success (green), Notice (gray)
 
-### 5. Leverage State Tokens
+### 7. Leverage State Tokens
 
 Always style all interactive states:
 
@@ -289,7 +534,21 @@ Always style all interactive states:
 }
 ```
 
-### 6. Accessibility First
+### 8. Use Border Radius Tokens
+
+✓ **Good**: `border-radius: var(--border-radius-base);` (2px, consistent)
+✗ **Bad**: `border-radius: 3px;` (doesn't match design system)
+
+Use `--border-radius-pill` for fully rounded buttons, `--border-radius-circle` for circular avatars.
+
+### 9. Use Composite Border Tokens
+
+✓ **Good**: `border: var(--border-base);` (combines width, style, color)
+✗ **Bad**: `border: 1px solid #a2a9b1;` (hardcoded, not maintainable)
+
+Composite tokens like `--border-base`, `--border-progressive`, `--border-subtle` combine multiple properties.
+
+### 10. Accessibility First
 
 Tokens are designed to meet WCAG accessibility standards:
 

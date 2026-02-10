@@ -10,7 +10,7 @@ Codex uses CSS media queries to automatically switch colors based on the user's 
 <!-- Light mode tokens (always loaded) -->
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css"
+  href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui.css"
 />
 
 <!-- Dark mode tokens (conditional - only when dark mode is active) -->
@@ -44,7 +44,7 @@ Codex uses CSS media queries to automatically switch colors based on the user's 
     <!-- Light mode tokens -->
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css"
+      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui.css"
     />
 
     <!-- Dark mode tokens (conditional) -->
@@ -79,7 +79,7 @@ If using a build tool (Webpack, Vite, etc.):
 ```javascript
 // In your main CSS or JavaScript
 // Light mode (imported first)
-import "@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css";
+import "@wikimedia/codex-design-tokens/theme-wikimedia-ui.css";
 
 // Dark mode (loaded conditionally)
 import "@wikimedia/codex-design-tokens/theme-wikimedia-ui-mode-dark.css";
@@ -89,7 +89,7 @@ Or in CSS:
 
 ```css
 /* Light mode (always loaded) */
-@import url("./node_modules/@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css");
+@import url("./node_modules/@wikimedia/codex-design-tokens/theme-wikimedia-ui.css");
 
 /* Dark mode (conditional, only when prefers-color-scheme: dark) */
 @import url("./node_modules/@wikimedia/codex-design-tokens/theme-wikimedia-ui-mode-dark.css")
@@ -207,7 +207,7 @@ When building components, always test both modes:
 
 ```html
 <!-- ✗ Only light mode loads, dark mode is ignored -->
-<link rel="stylesheet" href="...theme-wikimedia-ui-root.css" />
+<link rel="stylesheet" href="...theme-wikimedia-ui.css" />
 <!-- Missing dark mode stylesheet! -->
 ```
 
@@ -215,7 +215,7 @@ When building components, always test both modes:
 
 ```html
 <!-- ✓ Include both stylesheets -->
-<link rel="stylesheet" href="...theme-wikimedia-ui-root.css" />
+<link rel="stylesheet" href="...theme-wikimedia-ui.css" />
 <link
   rel="stylesheet"
   href="...theme-wikimedia-ui-mode-dark.css"
@@ -250,14 +250,14 @@ When building components, always test both modes:
 ```html
 <!-- ✗ Dark mode loads first (will be overridden) -->
 <link rel="stylesheet" href="...theme-wikimedia-ui-mode-dark.css" />
-<link rel="stylesheet" href="...theme-wikimedia-ui-root.css" />
+<link rel="stylesheet" href="...theme-wikimedia-ui.css" />
 ```
 
 **Solution:**
 
 ```html
 <!-- ✓ Light mode first, then dark mode conditional -->
-<link rel="stylesheet" href="...theme-wikimedia-ui-root.css" />
+<link rel="stylesheet" href="...theme-wikimedia-ui.css" />
 <link
   rel="stylesheet"
   href="...theme-wikimedia-ui-mode-dark.css"
@@ -328,7 +328,7 @@ Include tokens in your skin's resources:
 ```php
 $wgResourceModules['skin.mysite'] = [
   'styles' => [
-    'path/to/theme-wikimedia-ui-root.css',
+    'path/to/theme-wikimedia-ui.css',
     'path/to/theme-wikimedia-ui-mode-dark.css' => ['media' => 'screen and (prefers-color-scheme: dark)'],
     'skin.css',
   ],
@@ -341,7 +341,7 @@ $wgResourceModules['skin.mysite'] = [
 $wgResourceModules['ext.myext'] = [
   'styles' => [
     // Include Codex tokens
-    'path/to/codex-design-tokens/theme-wikimedia-ui-root.css',
+    'path/to/codex-design-tokens/theme-wikimedia-ui.css',
     'path/to/codex-design-tokens/theme-wikimedia-ui-mode-dark.css' => ['media' => 'screen and (prefers-color-scheme: dark)'],
     // Your extension styles
     'ext.myext.css',
@@ -392,7 +392,7 @@ Before deploying your dark mode implementation:
     <!-- Codex design tokens -->
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui-root.css"
+      href="https://cdn.jsdelivr.net/npm/@wikimedia/codex-design-tokens/theme-wikimedia-ui.css"
     />
     <link
       rel="stylesheet"
