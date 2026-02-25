@@ -54,7 +54,10 @@ wiki-skills/
     ├── mediawiki-database-tables/      # MediaWiki DB schema (732 lines)
     ├── wikidata-natural-query/         # Wikidata queries (798 lines)
     ├── wikipedia-editor-research/      # Wikipedia drafting (171 lines)
-    └── wikipedia-rest-api/             # Wikipedia API guide (397 lines)
+    ├── wikipedia-rest-api/             # Wikipedia API guide (397 lines)
+    └── wikimedia-gerrit/               # Wikimedia Gerrit code review (412 lines)
+        ├── SKILL.md                    # Main instructions
+        └── references/                 # Workflow documentation
 ```
 
 ## Anatomy of a Skill

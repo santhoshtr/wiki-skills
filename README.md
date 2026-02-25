@@ -12,6 +12,7 @@ Skills follow the [Agent Skills](https://agentskills.io/) format.
 - **[mediawiki-database-tables](skills/mediawiki-database-tables/)** - Master MediaWiki database schema with optimized query patterns
 - **[mediawiki-extension-development](skills/mediawiki-extension-development/)** - Create MediaWiki extensions from setup to production deployment
 - **[codex-design-tokens](skills/codex-design-tokens/)** - Build UIs using Wikimedia Codex design tokens for consistent styling
+- **[wikimedia-gerrit](skills/wikimedia-gerrit/)** - Work with Wikimedia Gerrit code review using git-review and SSH commands
 
 ## Installation
 
